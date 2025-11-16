@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Платіжна форма - LiqPay</title>
+    <title>Платіжна форма</title>
     <style>
         * {
             margin: 0;
@@ -13,7 +13,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #000000;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -22,16 +22,16 @@
         }
 
         .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            background: #ffffff;
+            border: 1px solid #333;
+            border-radius: 8px;
             padding: 40px;
             max-width: 500px;
             width: 100%;
         }
 
         h1 {
-            color: #333;
+            color: #000000;
             margin-bottom: 30px;
             text-align: center;
             font-size: 28px;
@@ -44,7 +44,7 @@
         label {
             display: block;
             margin-bottom: 8px;
-            color: #555;
+            color: #000000;
             font-weight: 600;
             font-size: 14px;
         }
@@ -55,9 +55,11 @@
         textarea {
             width: 100%;
             padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #444;
+            border-radius: 4px;
             font-size: 16px;
+            color: #000000;
             transition: border-color 0.3s;
         }
 
@@ -65,43 +67,65 @@
         select:focus,
         textarea:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #666;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #999;
         }
 
         .btn-submit {
             width: 100%;
             padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #555;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 4px;
             font-size: 18px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: background 0.2s;
         }
 
         .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            background: #666;
         }
 
         .btn-submit:active {
-            transform: translateY(0);
+            background: #444;
         }
 
         .info {
-            background: #f0f7ff;
-            border-left: 4px solid #667eea;
+            background: #f5f5f5;
+            border-left: 3px solid #666;
             padding: 12px;
             margin-bottom: 20px;
             border-radius: 4px;
             font-size: 14px;
-            color: #555;
+            color: #333333;
+        }
+
+        .checkbox-group {
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #000000;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
         }
 
         .error {
-            color: #e74c3c;
+            color: #ff4444;
             font-size: 14px;
             margin-top: 5px;
             display: none;
@@ -110,30 +134,21 @@
 </head>
 <body>
     <div class="container">
-        <h1>💳 Платіжна форма</h1>
-        
-        <div class="info">
-            Заповніть форму для ініціалізації платежу через LiqPay
-        </div>
+        <h1>Платіжна форма</h1>
 
         <!-- Перемикач режиму -->
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                <input type="checkbox" id="useMockMode" style="width: auto; cursor: pointer;">
-                <span>🧪 Використовувати Mock режим (без реєстрації в LiqPay)</span>
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="useMockMode" checked>
+                <span>Mock режим</span>
             </label>
-            <small style="color: #666; display: block; margin-top: 5px;">
-                У Mock режимі використовується локальний сервер для тестування
-            </small>
         </div>
 
-        <form id="paymentForm" method="POST" action="https://www.liqpay.com/api/pay">
-            <!-- Обов'язкові поля -->
-            <div class="form-group">
-                <label for="public_key">Public Key (ID магазину) *</label>
-                <input type="text" id="public_key" name="public_key" required 
-                       placeholder="Ваш public_key від LiqPay">
-            </div>
+        <form id="paymentForm" method="POST" action="http://localhost:5001/api/pay">
+            <!-- Приховані поля з config -->
+            <input type="hidden" id="public_key" name="public_key" value="{{ PUBLIC_KEY }}">
+            <input type="hidden" id="result_url" name="result_url" value="{{ RESULT_URL }}">
+            <input type="hidden" id="server_url" name="server_url" value="{{ SERVER_URL }}">
 
             <div class="form-group">
                 <label for="amount">Сума платежу *</label>
@@ -144,11 +159,9 @@
             <div class="form-group">
                 <label for="currency">Валюта *</label>
                 <select id="currency" name="currency" required>
-                    <option value="">Оберіть валюту</option>
+                    <option value="UAH" selected>UAH - Гривня</option>
                     <option value="USD">USD - Долар США</option>
-                    <option value="UAH">UAH - Гривня</option>
                     <option value="EUR">EUR - Євро</option>
-                    <option value="RUB">RUB - Рубль</option>
                 </select>
             </div>
 
@@ -164,18 +177,6 @@
                        placeholder="Унікальний номер замовлення">
             </div>
 
-            <div class="form-group">
-                <label for="result_url">Result URL (URL після оплати)</label>
-                <input type="text" id="result_url" name="result_url" 
-                       placeholder="https://yoursite.com/payment/result">
-            </div>
-
-            <div class="form-group">
-                <label for="server_url">Server URL (Callback URL) *</label>
-                <input type="text" id="server_url" name="server_url" required 
-                       placeholder="https://yoursite.com/callback">
-            </div>
-
             <!-- Приховані поля -->
             <input type="hidden" id="type" name="type" value="buy">
             <input type="hidden" id="signature" name="signature">
@@ -185,42 +186,14 @@
     </div>
 
     <script>
-        // Конфігурація (в реальному проекті це має бути на сервері!)
+        // Конфігурація з сервера
         const CONFIG = {
-            private_key: 'YOUR_PRIVATE_KEY_HERE', // Замініть на ваш private_key
-            default_result_url: window.location.origin + '/payment/result',
-            default_server_url: window.location.origin + '/callback'
+            public_key: '{{ PUBLIC_KEY }}',
+            result_url: '{{ RESULT_URL }}',
+            server_url: '{{ SERVER_URL }}',
+            default_result_url: '{{ RESULT_URL }}',
+            default_server_url: '{{ SERVER_URL }}'
         };
-
-        // Функція для генерації signature
-        function generateSignature(data, privateKey) {
-            // Формуємо рядок для підпису
-            const signatureString = privateKey + 
-                (data.amount || '') + 
-                (data.currency || '') + 
-                (data.public_key || '') + 
-                (data.order_id || '') + 
-                (data.type || 'buy') + 
-                (data.description || '') + 
-                (data.result_url || '') + 
-                (data.server_url || '');
-
-            // Використовуємо Web Crypto API для SHA-1 (якщо доступно)
-            // Або використовуємо бібліотеку crypto-js
-            return btoa(sha1(signatureString));
-        }
-
-        // Проста реалізація SHA-1 через crypto-js (потребує підключення бібліотеки)
-        // Для продакшну використовуйте бібліотеку crypto-js або робіть це на сервері
-        function sha1(message) {
-            // УВАГА: Це спрощена версія для демонстрації
-            // В реальному проекті використовуйте crypto-js або робіть генерацію на сервері!
-            // Для тестування можна використати: https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js
-            
-            // Тимчасове рішення - в реальному проекті це має бути на сервері
-            console.warn('SHA-1 має генеруватися на сервері для безпеки!');
-            return 'PLACEHOLDER_SIGNATURE'; // Замініть на реальну генерацію
-        }
 
         // Обробка перемикача mock режиму
         document.getElementById('useMockMode').addEventListener('change', function() {
@@ -228,14 +201,23 @@
             const publicKeyInput = document.getElementById('public_key');
             
             if (this.checked) {
-                // Mock режим - використовуємо локальний сервер
+                // Mock режим - використовуємо локальний сервер та тестовий ключ
                 form.action = 'http://localhost:5001/api/pay';
-                if (!publicKeyInput.value || publicKeyInput.value === 'YOUR_PUBLIC_KEY_HERE') {
-                    publicKeyInput.value = 'test_public_key_67890';
-                }
+                publicKeyInput.value = 'test_public_key_67890';
             } else {
-                // Реальний LiqPay
-                form.action = 'https://www.liqpay.com/api/pay';
+                // Реальний платіжний API - використовуємо ключ з config
+                form.action = 'https://payment-api.example.com/api/pay';
+                publicKeyInput.value = CONFIG.public_key;
+            }
+        });
+        
+        // Ініціалізація при завантаженні сторінки (Mock режим за замовчуванням)
+        window.addEventListener('DOMContentLoaded', function() {
+            const useMock = document.getElementById('useMockMode');
+            const publicKeyInput = document.getElementById('public_key');
+            
+            if (useMock.checked) {
+                publicKeyInput.value = 'test_public_key_67890';
             }
         });
 
@@ -250,18 +232,20 @@
             // Якщо mock режим, використовуємо тестові ключі
             if (useMock) {
                 form.action = 'http://localhost:5001/api/pay';
+            } else {
+                form.action = 'https://payment-api.example.com/api/pay';
             }
 
             // Збираємо дані форми
             const formData = {
-                public_key: document.getElementById('public_key').value,
+                public_key: CONFIG.public_key,
                 amount: document.getElementById('amount').value,
                 currency: document.getElementById('currency').value,
                 description: document.getElementById('description').value,
                 order_id: document.getElementById('order_id').value || generateOrderId(),
                 type: document.getElementById('type').value,
-                result_url: document.getElementById('result_url').value || CONFIG.default_result_url,
-                server_url: document.getElementById('server_url').value || CONFIG.default_server_url
+                result_url: CONFIG.result_url,
+                server_url: CONFIG.server_url
             };
 
             // Генеруємо signature (в реальному проекті це має робитися на сервері!)
@@ -301,18 +285,5 @@
             }
         });
     </script>
-
-    <!-- Підключення crypto-js для SHA-1 (опціонально, для клієнтської генерації) -->
-    <!-- УВАГА: Для безпеки краще генерувати signature на сервері! -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-    <script>
-        // Оновлена функція SHA-1 з використанням crypto-js
-        if (typeof CryptoJS !== 'undefined') {
-            window.sha1 = function(message) {
-                return CryptoJS.SHA1(message).toString(CryptoJS.enc.Hex);
-            };
-        }
-    </script>
 </body>
 </html>
-

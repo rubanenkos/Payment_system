@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Платіжна система - Backend API
-Обробка платежів через LiqPay API
+Обробка платежів через платіжний API
 """
 
 from flask import Flask, request, jsonify, render_template_string
@@ -11,15 +11,19 @@ import base64
 import json
 from datetime import datetime
 import os
+import configparser
 
 app = Flask(__name__)
 
-# Конфігурація (в реальному проекті використовуйте змінні оточення!)
+# Завантаження конфігурації з config.ini
+config = configparser.ConfigParser()
+config.read('config.ini')
+
 CONFIG = {
-    'PRIVATE_KEY': os.getenv('LIQPAY_PRIVATE_KEY', 'test_private_key_12345'),  # Тестовий ключ для Mock режиму
-    'PUBLIC_KEY': os.getenv('LIQPAY_PUBLIC_KEY', 'test_public_key_67890'),     # Тестовий ключ для Mock режиму
-    'RESULT_URL': os.getenv('RESULT_URL', 'http://localhost:5000/payment/result'),
-    'SERVER_URL': os.getenv('SERVER_URL', 'http://localhost:5000/callback')
+    'PRIVATE_KEY': os.getenv('PAYMENT_PRIVATE_KEY', config.get('payment', 'PRIVATE_KEY', fallback='test_private_key_12345')),
+    'PUBLIC_KEY': os.getenv('PAYMENT_PUBLIC_KEY', config.get('payment', 'PUBLIC_KEY', fallback='test_public_key_67890')),
+    'RESULT_URL': os.getenv('RESULT_URL', config.get('payment', 'RESULT_URL', fallback='http://localhost:5000/payment/result')),
+    'SERVER_URL': os.getenv('SERVER_URL', config.get('payment', 'SERVER_URL', fallback='http://localhost:5000/callback'))
 }
 
 # Логування транзакцій (в реальному проекті використовуйте базу даних)
@@ -63,7 +67,7 @@ def generate_signature_payment(data, private_key):
 
 def generate_signature_callback(data, private_key):
     """
-    Генерація signature для перевірки callback від LiqPay
+    Генерація signature для перевірки callback від платіжної системи
     
     Формула: base64_encode(sha1(private_key + amount + currency + public_key + 
                                 order_id + type + description + status + 
@@ -101,7 +105,12 @@ def generate_signature_callback(data, private_key):
 @app.route('/')
 def index():
     """Головна сторінка з платіжною формою"""
-    return render_template_string(open('payment_form.html', 'r', encoding='utf-8').read())
+    # Передаємо config дані в шаблон
+    template = open('payment_form.html', 'r', encoding='utf-8').read()
+    template = template.replace('{{ PUBLIC_KEY }}', CONFIG['PUBLIC_KEY'])
+    template = template.replace('{{ RESULT_URL }}', CONFIG['RESULT_URL'])
+    template = template.replace('{{ SERVER_URL }}', CONFIG['SERVER_URL'])
+    return render_template_string(template)
 
 
 @app.route('/api/generate-signature', methods=['POST'])
@@ -131,7 +140,7 @@ def api_generate_signature():
 @app.route('/callback', methods=['POST', 'OPTIONS'])
 def callback():
     """
-    Callback endpoint для отримання повідомлень від LiqPay про статус платежу
+    Callback endpoint для отримання повідомлень від платіжної системи про статус платежу
     Це критично важливий endpoint для безпеки!
     """
     # Обробка CORS preflight запиту
@@ -146,7 +155,7 @@ def callback():
         app.logger.info(f'Callback отримано! Method: {request.method}, Headers: {dict(request.headers)}')
         app.logger.info(f'Callback form data: {dict(request.form)}')
         
-        # LiqPay відправляє дані у форматі data та signature
+        # Платіжна система відправляє дані у форматі data та signature
         received_data = request.form.get('data')
         received_signature = request.form.get('signature')
         
@@ -157,7 +166,7 @@ def callback():
             app.logger.error('Callback: Відсутні дані або signature')
             return jsonify({'error': 'Відсутні обов\'язкові поля'}), 400
         
-        # Декодуємо дані (LiqPay відправляє base64-encoded JSON)
+        # Декодуємо дані (платіжна система відправляє base64-encoded JSON)
         try:
             decoded_data = base64.b64decode(received_data).decode('utf-8')
             callback_data = json.loads(decoded_data)
@@ -213,7 +222,7 @@ def callback():
             # TODO: Додати логіку обробки
             pass
         
-        # Повертаємо успішну відповідь LiqPay
+        # Повертаємо успішну відповідь платіжній системі
         response = jsonify({
             'status': 'ok',
             'message': 'Callback оброблено успішно'
@@ -240,9 +249,14 @@ def payment_result():
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Результат платежу</title>
         <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
             body {
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: #000000;
                 min-height: 100vh;
                 display: flex;
                 justify-content: center;
@@ -250,18 +264,48 @@ def payment_result():
                 padding: 20px;
             }
             .container {
-                background: white;
-                border-radius: 20px;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                background: #ffffff;
+                border: 1px solid #333;
+                border-radius: 8px;
                 padding: 40px;
                 max-width: 500px;
                 width: 100%;
                 text-align: center;
             }
-            h1 { color: #333; margin-bottom: 20px; }
-            .success { color: #27ae60; }
-            .error { color: #e74c3c; }
-            .info { background: #f0f7ff; padding: 15px; border-radius: 8px; margin: 20px 0; }
+            h1 { 
+                color: #000000; 
+                margin-bottom: 20px; 
+            }
+            .success { 
+                color: #000000; 
+            }
+            .error { 
+                color: #000000; 
+            }
+            .info { 
+                background: #f5f5f5; 
+                padding: 15px; 
+                border-radius: 4px; 
+                margin: 20px 0; 
+                color: #333;
+            }
+            a {
+                display: inline-block;
+                margin-top: 20px;
+                padding: 12px 30px;
+                background: #555;
+                color: white;
+                text-decoration: none;
+                border-radius: 4px;
+                font-weight: 600;
+                transition: background 0.2s;
+            }
+            a:hover {
+                background: #666;
+            }
+            a:active {
+                background: #444;
+            }
         </style>
     </head>
     <body>
@@ -271,8 +315,7 @@ def payment_result():
                 <p>Платіж оброблено. Дякуємо за покупку!</p>
                 <p>Деталі транзакції будуть надіслані на ваш email.</p>
             </div>
-            <a href="/" style="display: inline-block; margin-top: 20px; padding: 10px 20px; 
-               background: #667eea; color: white; text-decoration: none; border-radius: 8px;">
+            <a href="/">
                 Повернутися на головну
             </a>
         </div>
@@ -329,7 +372,7 @@ def test_page():
         <div class="section">
             <h2>2. Callback Endpoint</h2>
             <p>URL: <code>POST /callback</code></p>
-            <p>Цей endpoint приймає повідомлення від LiqPay та перевіряє signature</p>
+            <p>Цей endpoint приймає повідомлення від платіжної системи та перевіряє signature</p>
         </div>
         
         <div class="section">

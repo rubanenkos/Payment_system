@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Mock LiqPay API Server
-Імітує роботу LiqPay API для тестування без реєстрації
+Mock Payment API Server
+Імітує роботу платіжного API для тестування без реєстрації
 """
 
 from flask import Flask, request, redirect, render_template_string, jsonify
@@ -12,20 +12,25 @@ import json
 import time
 import random
 import requests
+import configparser
 from urllib.parse import urlencode, parse_qs
 
 app = Flask(__name__)
 
-# Тестові ключі (можна використовувати будь-які)
-MOCK_PRIVATE_KEY = 'test_private_key_12345'
-MOCK_PUBLIC_KEY = 'test_public_key_67890'
+# Завантаження конфігурації з config_mock_server.ini
+config = configparser.ConfigParser()
+config.read('config_mock_server.ini')
+
+# Тестові ключі з конфігураційного файлу
+MOCK_PRIVATE_KEY = config.get('mock_server', 'PRIVATE_KEY', fallback='test_private_key_12345')
+MOCK_PUBLIC_KEY = config.get('mock_server', 'PUBLIC_KEY', fallback='test_public_key_67890')
 
 # Зберігання платежів для симуляції
 pending_payments = {}
 
 
 def generate_signature_callback(data, private_key):
-    """Генерація signature для callback (така ж як у реальному LiqPay)"""
+    """Генерація signature для callback (така ж як у реальному платіжному API)"""
     signature_string = (
         private_key +
         str(data.get('amount', '')) +
@@ -48,7 +53,7 @@ def generate_signature_callback(data, private_key):
 @app.route('/api/pay', methods=['GET', 'POST'])
 def mock_pay():
     """
-    Імітація LiqPay /api/pay endpoint
+    Імітація платіжного API /api/pay endpoint
     Приймає POST з даними платежу та показує симуляцію платіжної сторінки
     """
     if request.method == 'GET':
@@ -58,7 +63,7 @@ def mock_pay():
         <html lang="uk">
         <head>
             <meta charset="UTF-8">
-            <title>Mock LiqPay - Тестовий платіж</title>
+            <title>Mock Payment - Тестовий платіж</title>
             <style>
                 body {
                     font-family: Arial, sans-serif;
@@ -96,10 +101,10 @@ def mock_pay():
         </head>
         <body>
             <div class="container">
-                <h1>🧪 Mock LiqPay - Тестовий платіж</h1>
+                <h1>🧪 Mock Payment - Тестовий платіж</h1>
                 <div class="info">
                     <strong>Це імітація платіжної системи для тестування!</strong><br>
-                    Використовуйте цю сторінку для симуляції платежів без реєстрації в LiqPay.
+                    Використовуйте цю сторінку для симуляції платежів без реєстрації.
                 </div>
                 <p>Для тестування відправте POST-запит з даними платежу або використайте форму на головній сторінці.</p>
             </div>
@@ -137,7 +142,7 @@ def mock_pay():
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Mock LiqPay - Платіжна сторінка</title>
+        <title>Mock Payment - Платіжна сторінка</title>
         <style>
             * {
                 margin: 0;
@@ -146,7 +151,7 @@ def mock_pay():
             }
             body {
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: #000000;
                 min-height: 100vh;
                 display: flex;
                 justify-content: center;
@@ -154,29 +159,22 @@ def mock_pay():
                 padding: 20px;
             }
             .container {
-                background: white;
-                border-radius: 20px;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                background: #ffffff;
+                border: 1px solid #333;
+                border-radius: 8px;
                 padding: 40px;
                 max-width: 500px;
                 width: 100%;
             }
             h1 {
-                color: #333;
+                color: #000000;
                 margin-bottom: 20px;
                 text-align: center;
             }
-            .info {
-                background: #fff3cd;
-                border-left: 4px solid #ffc107;
-                padding: 15px;
-                margin-bottom: 20px;
-                border-radius: 4px;
-            }
             .payment-details {
-                background: #f8f9fa;
+                background: #f5f5f5;
                 padding: 20px;
-                border-radius: 8px;
+                border-radius: 4px;
                 margin: 20px 0;
             }
             .detail-row {
@@ -190,7 +188,7 @@ def mock_pay():
             }
             .detail-label {
                 font-weight: 600;
-                color: #555;
+                color: #000000;
             }
             .detail-value {
                 color: #333;
@@ -198,7 +196,7 @@ def mock_pay():
             .amount {
                 font-size: 32px;
                 font-weight: bold;
-                color: #667eea;
+                color: #000000;
                 text-align: center;
                 margin: 20px 0;
             }
@@ -211,28 +209,31 @@ def mock_pay():
                 flex: 1;
                 padding: 15px;
                 border: none;
-                border-radius: 8px;
+                border-radius: 4px;
                 font-size: 16px;
                 font-weight: 600;
                 cursor: pointer;
-                transition: transform 0.2s;
+                transition: background 0.2s;
             }
             .btn-success {
-                background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+                background: #555;
                 color: white;
             }
             .btn-failure {
-                background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+                background: #555;
                 color: white;
             }
             button:hover {
-                transform: translateY(-2px);
+                background: #666;
+            }
+            button:active {
+                background: #444;
             }
             .mock-badge {
-                background: #ffc107;
+                background: #f5f5f5;
                 color: #333;
                 padding: 5px 10px;
-                border-radius: 20px;
+                border-radius: 4px;
                 font-size: 12px;
                 display: inline-block;
                 margin-bottom: 10px;
@@ -241,13 +242,8 @@ def mock_pay():
     </head>
     <body>
         <div class="container">
-            <span class="mock-badge">🧪 MOCK MODE - Тестовий режим</span>
-            <h1>💳 Платіжна сторінка</h1>
-            
-            <div class="info">
-                <strong>Увага!</strong> Це імітація платіжної системи для тестування.
-                Оберіть результат платежу нижче.
-            </div>
+            <span class="mock-badge">MOCK MODE - Тестовий режим</span>
+            <h1>Платіжна сторінка</h1>
             
             <div class="payment-details">
                 <div class="amount">{{ amount }} {{ currency }}</div>
@@ -268,10 +264,10 @@ def mock_pay():
             
             <div class="buttons">
                 <button class="btn-success" onclick="processPayment('success')">
-                    ✅ Успішний платіж
+                    Успішний платіж
                 </button>
                 <button class="btn-failure" onclick="processPayment('failure')">
-                    ❌ Невдалий платіж
+                    Невдалий платіж
                 </button>
             </div>
             
@@ -416,12 +412,12 @@ def mock_process_callback():
 
 if __name__ == '__main__':
     print("=" * 60)
-    print("Mock LiqPay API Server запущено!")
+    print("Mock Payment API Server запущено!")
     print("=" * 60)
     print(f"Mock API: http://localhost:5001/api/pay")
     print(f"Список платежів: http://localhost:5001/mock/payments")
     print("=" * 60)
-    print("Використовуйте цей сервер замість реального LiqPay для тестування")
+    print("Використовуйте цей сервер для тестування платіжної системи")
     print("=" * 60)
     
     app.run(debug=True, host='0.0.0.0', port=5001)

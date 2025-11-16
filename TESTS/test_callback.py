@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Скрипт для тестування callback endpoint
-Імітує запит від LiqPay
+Імітує запит від платіжної системи
 """
 
 import requests
@@ -44,7 +44,7 @@ def test_callback(base_url='http://localhost:5000', private_key='test_private_ke
     print("Тест callback endpoint")
     print("=" * 60)
     
-    # Тестові дані callback від LiqPay
+    # Тестові дані callback від платіжної системи
     callback_data = {
         'public_key': public_key,
         'amount': '100.00',
@@ -60,7 +60,7 @@ def test_callback(base_url='http://localhost:5000', private_key='test_private_ke
     # Генеруємо signature
     signature = generate_signature_callback(callback_data, private_key)
     
-    # Кодуємо дані в base64 (як LiqPay)
+    # Кодуємо дані в base64 (як платіжна система)
     data_encoded = base64.b64encode(json.dumps(callback_data).encode('utf-8')).decode('utf-8')
     
     print(f"\nДані callback:")
@@ -145,7 +145,7 @@ if __name__ == '__main__':
     PRIVATE_KEY = 'YOUR_PRIVATE_KEY_HERE'  # Замініть на ваш private_key
     PUBLIC_KEY = 'YOUR_PUBLIC_KEY_HERE'    # Замініть на ваш public_key
     
-    print("\nВАЖЛИВО: Для тестування з реальними даними LiqPay")
+    print("\nВАЖЛИВО: Для тестування з реальними даними платіжної системи")
     print("замініть PRIVATE_KEY та PUBLIC_KEY у цьому скрипті!\n")
     
     # Тест 1: Валідний callback

@@ -1,19 +1,19 @@
 # Платіжна система - Практична реалізація
 
-Повна реалізація модулів платіжної системи для роботи з LiqPay API.
+Повна реалізація модулів платіжної системи для роботи з платіжним API.
 
 ## 🧪 Mock режим - Тестування без реєстрації!
 
-**Не хочете реєструватися в LiqPay?** Використовуйте Mock режим! 
+**Не хочете реєструватися в платіжній системі?** Використовуйте Mock режим! 
 
-Проект включає повну імітацію LiqPay API для тестування без реєстрації. Дивіться [QUICK_START.md](QUICK_START.md) для швидкого старту або [MOCK_MODE.md](MOCK_MODE.md) для детальної інформації.
+Проект включає повну імітацію платіжного API для тестування без реєстрації. Дивіться [QUICK_START.md](QUICK_START.md) для швидкого старту або [MOCK_MODE.md](MOCK_MODE.md) для детальної інформації.
 
 ## 📋 Структура проекту
 
 ```
 Payment_system/
 ├── app.py                 # Backend API (Flask)
-├── mock_liqpay.py         # Mock LiqPay сервер (для тестування без реєстрації)
+├── mock_payment_server.py # Mock платіжний сервер (для тестування без реєстрації)
 ├── payment_form.html      # HTML-форма для ініціалізації оплати
 ├── test_signature.py      # Тестовий скрипт для перевірки signature
 ├── test_callback.py       # Тестовий скрипт для перевірки callback
@@ -34,7 +34,7 @@ pip install -r requirements.txt
 
 ### 2. Налаштування
 
-1. Отримайте `public_key` та `private_key` в особистому кабінеті LiqPay
+1. Отримайте `public_key` та `private_key` в особистому кабінеті платіжної системи
 2. Відредагуйте `app.py` та встановіть ваші ключі в змінній `CONFIG`:
 
 ```python
@@ -67,7 +67,7 @@ HTML-форма з усіма необхідними полями:
 - `description` - опис покупки
 - `order_id` - номер замовлення
 - `result_url` - URL для перенаправлення після оплати
-- `server_url` - URL для callback від LiqPay
+- `server_url` - URL для callback від платіжної системи
 - `signature` - криптографічний підпис (генерується автоматично)
 
 **Генерація signature:**
@@ -84,10 +84,10 @@ signature = base64_encode(sha1(
 
 **Endpoint:** `POST /callback`
 
-Обробляє POST-запити від LiqPay про статус платежу.
+Обробляє POST-запити від платіжної системи про статус платежу.
 
 **Перевірка автентичності:**
-1. Отримує `data` (base64-encoded JSON) та `signature` від LiqPay
+1. Отримує `data` (base64-encoded JSON) та `signature` від платіжної системи
 2. Декодує дані
 3. Генерує власний signature:
 ```python
@@ -136,7 +136,7 @@ signature = base64_encode(sha1(
 ```
 
 #### `POST /callback`
-Callback endpoint для отримання повідомлень від LiqPay
+Callback endpoint для отримання повідомлень від платіжної системи
 
 #### `GET /payment/result`
 Сторінка результату платежу (result_url)
@@ -217,11 +217,11 @@ curl http://localhost:5000/api/transactions
 
 2. **Локальний тест callback:** Для тестування callback потрібен публічний URL (використайте ngrok).
 
-3. **Тестовий режим:** Переконайтеся, що використовуєте тестові ключі LiqPay для тестування.
+3. **Тестовий режим:** Переконайтеся, що використовуєте тестові ключі платіжної системи для тестування.
 
 ## 📚 Додаткові ресурси
 
-- [Документація LiqPay API](https://www.liqpay.ua/documentation/api)
+- [Документація платіжного API](https://payment-api.example.com/documentation)
 - [Flask Documentation](https://flask.palletsprojects.com/)
 
 ## ✅ Чеклист для продакшну

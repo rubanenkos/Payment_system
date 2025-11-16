@@ -74,7 +74,7 @@ curl -X POST http://localhost:5000/api/generate-signature \
   }'
 ```
 
-## 📥 Симуляція callback від LiqPay
+## 📥 Симуляція callback від платіжної системи
 
 ### Python
 
@@ -198,14 +198,14 @@ response = requests.post(
 signature = response.json()['signature']
 payment_data['signature'] = signature
 
-# Тепер можна відправити форму на LiqPay
+# Тепер можна відправити форму на платіжний API
 print(f"Платіж готовий. Order ID: {order_id}")
 print(f"Signature: {signature}")
 ```
 
 ### Крок 2: Обробка callback
 
-Callback автоматично обробиться endpoint `/callback` коли LiqPay надішле повідомлення.
+Callback автоматично обробиться endpoint `/callback` коли платіжна система надішле повідомлення.
 
 ### Крок 3: Перевірка статусу
 
@@ -253,8 +253,8 @@ async function initPayment(paymentData) {
     // Додаємо signature до даних
     paymentData.signature = result.signature;
     
-    // Тепер відправляємо форму на LiqPay
-    submitToLiqPay(paymentData);
+    // Тепер відправляємо форму на платіжний API
+    submitToPaymentAPI(paymentData);
 }
 ```
 
@@ -324,5 +324,5 @@ function generateSignature(data, privateKey) {
 
 ---
 
-**Більше прикладів у документації LiqPay API**
+**Більше прикладів у документації платіжного API**
 
